@@ -41,7 +41,7 @@
 #                       --advise after --no-scan to keep them.
 #   --advise [ADVISEMENTS]
 #                       Run advisory scans. Comma-delimited list:
-#                       'churn', 'coverage', 'dive', 'metrics', 'security',
+#                       'churn', 'coverage', 'dive', 'metrics',
 #                       'all', 'none', or any combination.
 #                       'all' selects every available advisement.
 #                       'none' disables all (equivalent to --no-advise).
@@ -157,6 +157,10 @@ CACHE_SKIP_UPDATE_TRIVY=false
 CACHE_SKIP_UPDATE_GRYPE=false
 CACHE_WARN_DAYS=${BUILD_CACHE_WARN_DAYS:-1}
 DRY_RUN=false
+# Set by a failed gating scan (Stage 4/4c) so advisory stages still run and
+# the final exit code still reflects the failure; checked before Stage 6.
+_gate_failed=0
+_gate_exit=0
 BUILD_REPORT_JSON=${BUILD_REPORT_JSON:-}
 LINT=${BUILD_LINT:-true}
 PLATFORMS=${BUILD_PLATFORM:-linux/amd64,linux/arm64}
@@ -746,7 +750,7 @@ if [[ "${RUN_STAGING}" == "true" ]]; then
     if [[ ! -x "${script_dir}/test/staging" ]]; then
         echo "    SKIP: test/staging not found or not executable" >&2
     else
-        (cd "${script_dir}" && run env STAGING_SUMMARY_JSON="${STAGING_SUMMARY_JSON}" ./test/staging)
+        (cd "${script_dir}" && run env IMAGE="${full_image}:${VERSION}" STAGING_SUMMARY_JSON="${STAGING_SUMMARY_JSON}" ./test/staging)
     fi
     write_build_report
 fi
@@ -812,7 +816,11 @@ if [[ "${SCAN}" == "true" ]]; then
 
     _trivy_db_flags=(--skip-db-update --skip-java-db-update)
 
-    run docker run --rm \
+    # Deferred exit: a non-zero status here would otherwise trip
+    # `set -e` and abort the whole script, skipping Grype, Scout, and
+    # every advisory stage that follows. Record the failure instead and
+    # keep going; the saved status still fails the build at the very end.
+    if ! run docker run --rm \
         -v "${_scan_tar}:/scan.tar:ro" \
         -v "${TRIVY_CACHE_VOLUME}:/root/.cache/trivy" \
         -v "${script_dir}/.trivyignore:/.trivyignore:ro" \
@@ -825,7 +833,10 @@ if [[ "${SCAN}" == "true" ]]; then
             --severity HIGH,CRITICAL \
             --timeout 5m \
             "${_trivy_db_flags[@]}" \
-            --input /scan.tar
+            --input /scan.tar; then
+        _gate_failed=1
+        _gate_exit=1
+    fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -877,18 +888,48 @@ if [[ "${SCAN_GRYPE}" == "true" ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Stage 4c: Scan (Docker Scout — gating)
-# Runs Docker Scout CVE scan.  Exit code blocks the build.
+# Stage 4c: Scan (Docker Scout — gating, with a reviewed-finding allowlist)
+# Runs Docker Scout CVE scan. Blocks the build only on a HIGH/CRITICAL
+# finding that is not listed in .scoutignore (see the comment below).
 # Skips cleanly if the scout-cli plugin image is unavailable.
 # ---------------------------------------------------------------------------
 if [[ "${SCAN_SCOUT}" == "true" ]]; then
     echo "==> Stage 4c: Scan (Scout) ${full_image}:${VERSION}" >&2
+
+    # Scout has no repository-local ignorefile like Trivy's .trivyignore or
+    # Grype's .grype.yaml; a VEX document is its equivalent. Only load it
+    # when present and scope it to this repo's image name (no tag), so one
+    # static file covers every VERSION this script ever builds — see
+    # SECURITY.md.
+    _scout_vex=()
+    if [[ -f "${script_dir}/.scout.vex.json" ]]; then
+        _scout_vex=(
+            --vex-location "${script_dir}/.scout.vex.json"
+            --vex-author "1121 Citrus Avenue"
+        )
+    fi
+
+    # .scoutignore holds CVE/GHSA ids that have been reviewed and accepted
+    # (blessed) as currently unfixable — see SECURITY.md. Scout has no
+    # native ignorefile, so its own report is filtered against this list
+    # here instead of trusting its --exit-code: a blessed finding must
+    # not fail the build, but a new, unreviewed one still must.
+    _scout_ignore_ids=()
+    if [[ -f "${script_dir}/.scoutignore" ]]; then
+        while IFS= read -r _scout_ignore_line; do
+            _scout_ignore_line="${_scout_ignore_line%%#*}"
+            _scout_ignore_line="${_scout_ignore_line//[[:space:]]/}"
+            [[ -n "${_scout_ignore_line}" ]] \
+                && _scout_ignore_ids+=("${_scout_ignore_line}")
+        done < "${script_dir}/.scoutignore"
+    fi
+
     if [[ "${DRY_RUN}" == "true" ]]; then
-        run docker scout cves "${full_image}:${VERSION}"
+        run docker scout cves "${_scout_vex[@]}" "${full_image}:${VERSION}"
     else
         set +e
         _scout_out=$(docker scout cves --exit-code --only-severity critical,high \
-            "${full_image}:${VERSION}" 2>&1)
+            "${_scout_vex[@]}" "${full_image}:${VERSION}" 2>&1)
         _scout_status=$?
         set -e
         if [[ ${_scout_status} -ne 0 ]] \
@@ -898,7 +939,36 @@ if [[ "${SCAN_SCOUT}" == "true" ]]; then
         else
             echo "${_scout_out}" >&2
             if [[ ${_scout_status} -ne 0 ]]; then
-                exit "${_scout_status}"
+                _scout_found_ids=$(grep -E '✗ (HIGH|CRITICAL)' <<< "${_scout_out}" \
+                    | grep -oE '(CVE-[0-9]{4}-[0-9]+|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})' \
+                    | sort -u || true)
+                _scout_unblessed=()
+                while IFS= read -r _scout_id; do
+                    [[ -z "${_scout_id}" ]] && continue
+                    _scout_blessed=false
+                    for _scout_ignored in "${_scout_ignore_ids[@]}"; do
+                        if [[ "${_scout_id}" == "${_scout_ignored}" ]]; then
+                            _scout_blessed=true
+                            break
+                        fi
+                    done
+                    [[ "${_scout_blessed}" == "false" ]] \
+                        && _scout_unblessed+=("${_scout_id}")
+                done <<< "${_scout_found_ids}"
+
+                if [[ "${#_scout_unblessed[@]}" -gt 0 ]]; then
+                    echo "    Scout: unreviewed HIGH/CRITICAL finding(s)," \
+                         "not in .scoutignore: ${_scout_unblessed[*]}" >&2
+                    # Deferred exit: see the matching comment on Stage 4
+                    # (Trivy) above. Advisory stages and Grype still need
+                    # to run.
+                    _gate_failed=1
+                    _gate_exit="${_scout_status}"
+                else
+                    echo "    Scout: every HIGH/CRITICAL finding is" \
+                         "reviewed and accepted in .scoutignore;" \
+                         "not failing the build" >&2
+                fi
             fi
         fi
     fi
@@ -1022,6 +1092,12 @@ fi
 # Only runs when --push is specified; rebuilds for all target platforms.
 # ---------------------------------------------------------------------------
 if [[ "${PUSH}" == "true" ]]; then
+    if [[ "${_gate_failed}" == "1" ]]; then
+        echo "    Error: refusing to push — a gating scan (Trivy or Scout)" \
+             "failed earlier; see Stage 4/4c output above" >&2
+        exit "${_gate_exit}"
+    fi
+
     echo "==> Stage 6: Push ${full_image}:${VERSION} (${PLATFORMS})" >&2
 
     # For push, include :latest on releases and :dev-latest on dev builds.
@@ -1061,6 +1137,13 @@ if [[ "${PUSH}" == "true" ]]; then
     else
         "${push_cmd[@]}"
     fi
+fi
+
+if [[ "${_gate_failed}" == "1" ]]; then
+    echo "" >&2
+    echo "FAILED: ${full_image}:${VERSION} — a gating scan reported findings" \
+         "(see Stage 4/4c output above)" >&2
+    exit "${_gate_exit}"
 fi
 
 echo "" >&2
