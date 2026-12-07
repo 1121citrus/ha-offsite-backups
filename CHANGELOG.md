@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.10] - 2026-12-06
+
+### Security
+
+- Rebuilt on current AL2023 packages (`dnf upgrade --releasever=latest`),
+  fixing ten HIGH Trivy findings in 1.1.9: `glibc` (CVE-2026-84243),
+  `gpgme`/`python3-gpg` (CVE-2026-129975), `python3`/`python3-libs`
+  (CVE-2026-115791, CVE-2026-15310), and `sqlite-libs`
+  (CVE-2026-119586).
+- Replaced awscli-2's `python3-urllib3` 1.25.10 RPM with urllib3 2.6.3,
+  the newest release awscli-2 accepts and the newest that supports
+  Python 3.9. This clears the Docker Scout findings against 1.25.10.
+  Four HIGH findings fixed only in urllib3 2.7.0/2.8.0 (which require
+  Python 3.10+) are reviewed entries in `.scoutignore`, `.trivyignore`,
+  and `.grype.yaml`; see SECURITY.md.
+
+### Changed
+
+- Regenerated `build`, `test/run-all`, and `include/logging` from the
+  1121-citrus generator: Docker Scout gating now honors `.scoutignore`
+  and `.scout.vex.json`, the graudit advisory scanner is removed, the
+  Trivy DB download is retried a fixed number of times, `test/run-all`
+  runs bats recursively, and logging gains an optional `LOG_FILE`.
+
 ## [1.1.9] - 2026-11-15
 
 ### Security
@@ -293,7 +317,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial release
 
-[Unreleased]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.9...HEAD
+[Unreleased]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.10...HEAD
+[1.1.10]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.9...v1.1.10
 [1.1.9]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.8...v1.1.9
 [1.1.8]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.7...v1.1.8
 [1.1.7]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.6...v1.1.7
