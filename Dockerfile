@@ -64,6 +64,18 @@ LABEL org.opencontainers.image.title="ha-offsite-backups" \
       org.opencontainers.image.created="${BUILD_DATE}"
 
 COPY requirements.txt /tmp/
+# awscli-2 runs on the system Python 3.9 and depends on python3-urllib3,
+# whose latest AL2023 build is 1.25.10. Docker Scout gates that version on
+# seven HIGH CVEs. awscli-2's own RPM requirement accepts urllib3 from
+# 1.25.4 through 2.6.3, so the RPM is replaced (with `rpm -e --nodeps`,
+# for the same reason as setuptools below) by urllib3 2.6.3 from PyPI.
+# 2.6.3 is the newest version awscli-2 accepts, and urllib3 2.7.0+ requires
+# Python 3.10+. The CVEs fixed only in 2.7.0/2.8.0 are reviewed entries in
+# .scoutignore (same approach as mokerlink-backup).
+# `aws --version` and the import check below fail the build if the
+# replacement breaks the CLI.
+ARG AWSCLI_URLLIB3_VERSION=2.6.3
+ARG AWSCLI_URLLIB3_VERSION_OLD=1.25.10
 # python3-setuptools is removed with `rpm -e --nodeps`, not `dnf remove`:
 # awscli-2 requires it through python3-ruamel-yaml, so `dnf remove`
 # silently uninstalls the AWS CLI as well. (python3.12-setuptools leaves
@@ -86,6 +98,12 @@ RUN echo "[INFO] start installing ha-offsite-backups" \
     && echo "[INFO] patching vulnerable transitive dependencies" \
     && python${PYTHON_VERSION} -m pip install --no-cache-dir -r /tmp/requirements.txt \
     && rm /tmp/requirements.txt \
+    && echo "[INFO] replacing awscli-2's urllib3 ${AWSCLI_URLLIB3_VERSION_OLD} with ${AWSCLI_URLLIB3_VERSION}" \
+    && rpm -e --nodeps python3-urllib3 \
+    && python${PYTHON_VERSION} -m pip install --no-cache-dir --no-deps \
+            --target /usr/lib/python3.9/site-packages \
+            "urllib3==${AWSCLI_URLLIB3_VERSION}" \
+    && python3 -c "import urllib3, sys; sys.exit(urllib3.__version__ != '${AWSCLI_URLLIB3_VERSION}')" \
     && echo "[INFO] removing unused packages with no runtime dependents" \
     && dnf remove -y --quiet \
             'perl*' \

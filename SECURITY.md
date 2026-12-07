@@ -15,7 +15,7 @@ The image is built with defence-in-depth from the ground up:
 | Cron isolation | Scheduled backups via supercronic; no manual script invocations in production |
 | SLSA Build Provenance | SLSA Level 3 attestations on every published image |
 | SBOM attestation | SPDX SBOM attached to every published image |
-| Vulnerability scanning | Trivy (Aqua) scans every CI build; fixable HIGH/CRITICAL CVEs block the pipeline. Grype and Docker Scout also scan every build (including MEDIUM severity) but do not block it — findings are reviewed manually and tracked here |
+| Vulnerability scanning | Trivy, Grype, and Docker Scout scan every build; a HIGH/CRITICAL finding blocks it unless it is a reviewed entry in `.trivyignore`, `.grype.yaml`, or `.scoutignore`, each tracked here |
 
 ## Threat Model
 
@@ -42,33 +42,26 @@ Do not open a public GitHub issue for security vulnerabilities. Include:
 
 ### Open Vulnerabilities
 
-As of 2026-11-15, Trivy (all severities, including unfixed, no
-`.trivyignore`) reports zero findings, and `.trivyignore` carries no
-suppressions. Grype reports one finding, which `.grype.yaml` suppresses:
-`urllib3` GHSA-q2q7-5pp4-w6pg (CVE-2021-33503), which AL2023 rates
-"Not Affected".
+`awscli-2` runs on the system Python 3.9 and requires urllib3. The
+image replaces the `python3-urllib3` 1.25.10 RPM (the latest AL2023
+build) with urllib3 2.6.3 from PyPI: the newest release `awscli-2`
+accepts (`python3.9dist(urllib3) <= 2.6.3`) and the newest that supports
+Python 3.9. This removes every finding against 1.25.10. The four HIGH
+findings below are fixed only in urllib3 2.7.0 and 2.8.0, which require
+Python 3.10 or later. They are reviewed entries in all three scanners'
+exception files. The AWS CLI connects only to AWS endpoints over HTTPS.
 
-`python3-urllib3` and `python3-idna` are runtime dependencies of
-`awscli-2`. The installed builds (`python3-urllib3-1.25.10-5.amzn2023.0.9`,
-`python3-idna-2.10-3.amzn2023.0.4`) are the latest that AL2023 publishes.
-AL2023 backports fixes without changing the upstream `1.25.10` / `2.10`
-version strings, so scanners that read package metadata report CVEs that
-the installed RPMs already fix.
-
-Docker Scout reports the following findings, which cannot be fixed in this
-repository:
-
-| CVE | Component | Why it remains |
+| CVE (Grype GHSA) | Component | Why it remains |
 | --- | --- | --- |
-| CVE-2023-45803, CVE-2025-50181, CVE-2025-66418, CVE-2025-66471, CVE-2026-21441, CVE-2026-44431, CVE-2026-97689 | `urllib3` 1.25.10 | False positives. Each is listed as fixed in `rpm -q --changelog python3-urllib3` |
-| CVE-2021-33503 (HIGH) | `urllib3` 1.25.10 | AL2023 rates the package "Not Affected". Suppressed in `.grype.yaml` |
-| CVE-2023-43804 (HIGH), CVE-2024-37891 (MEDIUM) | `urllib3` 1.25.10 | Residual risk accepted. The RPM changelog does not list a fix, and AL2023 has no newer build. The AWS CLI only connects to AWS endpoints over HTTPS, which limits exposure to the cookie and proxy-header leaks these describe |
-| CVE-2024-3651, CVE-2026-45409 | `idna` 2.10 | False positives. Each is listed as fixed in `rpm -q --changelog python3-idna` |
+| CVE-2026-44431 (GHSA-mf9v-mfxr-j63j), CVE-2026-44432 (GHSA-qccp-gfcp-xxvc) | `urllib3` 2.6.3 | Fixed in 2.7.0, which requires Python 3.10+; `awscli-2` caps urllib3 at 2.6.3 |
+| CVE-2026-97687 (GHSA-vxq7-64xx-v4gw), CVE-2026-97689 (GHSA-8988-9cw3-xx77) | `urllib3` 2.6.3 | Fixed in 2.8.0, which requires Python 3.10+; `awscli-2` caps urllib3 at 2.6.3 |
+| CVE-2024-3651, CVE-2026-45409 | `idna` 2.10 (`python3-idna`) | False positives (Scout). Each is listed as fixed in `rpm -q --changelog python3-idna` |
 | CVE-2026-19617 (MEDIUM) | `lvm2` / `device-mapper-libs` | False positive. Scout compares the `device-mapper-libs` version (`1.02.185-1.amzn2023.0.6`) against the `lvm2` source package version. The installed RPM is built from `lvm2-2.03.16-1.amzn2023.0.6.src.rpm`, which is the fixed version Scout names |
 
 If a new finding has no fixed AL2023 build (confirm with
 `dnf --releasever=latest list --showduplicates <pkg>`), add it to
-`.trivyignore`/`.grype.yaml` with a dated justification and list it here.
+`.trivyignore`/`.grype.yaml`/`.scoutignore` with a dated justification
+and list it here.
 
 ---
 

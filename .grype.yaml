@@ -11,12 +11,27 @@
 # exists. Give each entry a dated justification comment.
 
 ignore:
-  # 2026-11-15: python3-urllib3 1.25.10-5.amzn2023.0.9 (latest AL2023
-  # build) is a runtime dependency of awscli-2. AL2023 backports fixes
-  # without bumping the "1.25.10" version string that Grype matches.
-  # CVE-2021-33503: AL2023 rates the package "Not Affected"
-  # (alas.aws.amazon.com). Same entry as pg-volume-backup.
-  - vulnerability: GHSA-q2q7-5pp4-w6pg
+  # 2026-12-06: urllib3 2.6.3, installed over awscli-2's python3-urllib3
+  # 1.25.10 RPM (see the Dockerfile). 2.6.3 is the newest release awscli-2
+  # accepts (python3.9dist(urllib3) <= 2.6.3) and the newest that supports
+  # Python 3.9; 2.7.0 and 2.8.0 declare requires_python ">=3.10". Same
+  # four findings as .scoutignore and .trivyignore.
+  - vulnerability: GHSA-mf9v-mfxr-j63j
+    package:
+      name: urllib3
+      type: python
+
+  - vulnerability: GHSA-qccp-gfcp-xxvc
+    package:
+      name: urllib3
+      type: python
+
+  - vulnerability: GHSA-vxq7-64xx-v4gw
+    package:
+      name: urllib3
+      type: python
+
+  - vulnerability: GHSA-8988-9cw3-xx77
     package:
       name: urllib3
       type: python
