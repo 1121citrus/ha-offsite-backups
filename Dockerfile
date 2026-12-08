@@ -144,7 +144,9 @@ COPY --chmod=755 ./src/ha-offsite-backups ./src/healthcheck ./src/startup /usr/l
 RUN mkdir -p /usr/local/share/ha-offsite-backups
 COPY --chmod=644 version.txt /usr/local/share/ha-offsite-backups/version
 
-USER ha-offsite-backups
+# Numeric uid (the ARG UID default) so a runtime can verify the user is
+# not root without reading /etc/passwd (hadolint DL3066).
+USER 10001
 
 HEALTHCHECK --interval=60s --timeout=5s --retries=3 CMD ["/usr/local/bin/healthcheck"]
 
