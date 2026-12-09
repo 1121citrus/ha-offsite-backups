@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Raised `requirements.txt` floors to `cryptography` 51.0.1, `urllib3`
+  2.8.0, and `zipp` 4.1.2 (Dependabot #18, #19, #20). These apply to
+  the Python 3.12 environment; awscli-2's Python 3.9 keeps urllib3 2.6.3.
+
 ## [1.1.10] - 2026-12-06
 
 ### Security
