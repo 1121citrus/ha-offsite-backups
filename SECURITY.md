@@ -55,6 +55,7 @@ exception files. The AWS CLI connects only to AWS endpoints over HTTPS.
 | --- | --- | --- |
 | CVE-2026-44431 (GHSA-mf9v-mfxr-j63j), CVE-2026-44432 (GHSA-qccp-gfcp-xxvc) | `urllib3` 2.6.3 | Fixed in 2.7.0, which requires Python 3.10+; `awscli-2` caps urllib3 at 2.6.3 |
 | CVE-2026-97687 (GHSA-vxq7-64xx-v4gw), CVE-2026-97689 (GHSA-8988-9cw3-xx77) | `urllib3` 2.6.3 | Fixed in 2.8.0, which requires Python 3.10+; `awscli-2` caps urllib3 at 2.6.3 |
+| GHSA-gh4c-6fx4-qh6g (MEDIUM, Grype only) | `urllib3` 2.6.3 | Fixed in 2.8.0, which requires Python 3.10+; `awscli-2` caps urllib3 at 2.6.3 |
 | CVE-2024-3651, CVE-2026-45409 | `idna` 2.10 (`python3-idna`) | False positives (Scout). Each is listed as fixed in `rpm -q --changelog python3-idna` |
 | CVE-2026-19617 (MEDIUM) | `lvm2` / `device-mapper-libs` | False positive. Scout compares the `device-mapper-libs` version (`1.02.185-1.amzn2023.0.6`) against the `lvm2` source package version. The installed RPM is built from `lvm2-2.03.16-1.amzn2023.0.6.src.rpm`, which is the fixed version Scout names |
 

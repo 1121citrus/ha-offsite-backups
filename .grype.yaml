@@ -35,3 +35,10 @@ ignore:
     package:
       name: urllib3
       type: python
+
+  # 2026-12-10: fifth urllib3 2.6.3 finding (MEDIUM), fixed in 2.8.0 only,
+  # which requires Python 3.10+. Same constraint as the four entries above.
+  - vulnerability: GHSA-gh4c-6fx4-qh6g
+    package:
+      name: urllib3
+      type: python

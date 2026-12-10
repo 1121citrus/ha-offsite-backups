@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Raised `requirements.txt` floors to `cryptography` 51.0.1, `urllib3`
   2.8.0, and `zipp` 4.1.2 (Dependabot #18, #19, #20). These apply to
   the Python 3.12 environment; awscli-2's Python 3.9 keeps urllib3 2.6.3.
+- Added a reviewed `.grype.yaml` entry for urllib3 GHSA-gh4c-6fx4-qh6g
+  (MEDIUM, fixed only in 2.8.0, which requires Python 3.10+). The four
+  HIGH Scout findings (CVE-2026-44431, -44432, -97687, -97689) were
+  already reviewed entries in `.scoutignore` and `.trivyignore`.
 
 ## [1.1.10] - 2026-12-06
 
