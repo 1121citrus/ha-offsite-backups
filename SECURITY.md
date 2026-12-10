@@ -94,5 +94,5 @@ and list it here.
 
 ---
 
-**Last updated:** 2026-11-15
+**Last updated:** 2026-12-10
 **License:** AGPL-3.0-or-later

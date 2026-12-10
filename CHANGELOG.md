@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.11] - 2026-12-10
+
 ### Security
 
 - Raised `requirements.txt` floors to `cryptography` 51.0.1, `urllib3`
@@ -327,7 +329,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial release
 
-[Unreleased]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.10...HEAD
+[Unreleased]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.11...HEAD
+[1.1.11]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.10...v1.1.11
 [1.1.10]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.9...v1.1.10
 [1.1.9]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.8...v1.1.9
 [1.1.8]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.7...v1.1.8
