@@ -28,7 +28,7 @@ ARG VERSION=dev
 # Go stdlib that happened to be current when aws-backup-base was pushed.
 # GOTOOLCHAIN=local keeps the build on whatever Go ships in the pinned
 # builder image; a hardcoded version would silently override the tag.
-FROM golang:1.27.4-alpine AS supercronic-builder
+FROM golang:1.27.5-alpine AS supercronic-builder
 
 ARG SUPERCRONIC_VERSION=v0.2.49
 

@@ -90,7 +90,7 @@ and list it here.
 | CVE-2026-103242, CVE-2026-84837, CVE-2026-95519, CVE-2026-95520, CVE-2026-95521 | rpm family / python3-rpm | `dnf upgrade --releasever=latest` (2026-11-15) |
 | CVE-2026-119371, CVE-2026-119372, CVE-2026-119373, CVE-2026-119375, CVE-2026-119376, CVE-2026-119378 | sqlite-libs | `dnf upgrade --releasever=latest` (2026-11-15) |
 | ALAS2023-2026-3267, -3290, -3255, -3269, -3278, -3230, -3306 (CVE-2026-92392, CVE-2026-107161, CVE-2026-78659, CVE-2026-78667, CVE-2026-94440, CVE-2026-103111, CVE-2026-86145, CVE-2026-89156, CVE-2026-89160, CVE-2026-19553, CVE-2026-15310, CVE-2026-15806, CVE-2026-17084, CVE-2026-19445, CVE-2026-19672, CVE-2026-82049, CVE-2026-87910, CVE-2026-113470, CVE-2026-114406) | curl, cyrus-sasl, libcap, pcre2, python3, python3.12, ca-certificates | Fixed RPMs reached via `dnf upgrade --releasever=latest`; suppressions removed (2026-11-15) |
-| GO-2026-6859 | supercronic (Go stdlib) | Rebuilt in this image with `golang:1.27.4-alpine` (2026-11-15) |
+| GO-2026-6859 | supercronic (Go stdlib) | Rebuilt in this image with `golang:1.27.5-alpine` (2026-12-16) |
 
 ---
 
