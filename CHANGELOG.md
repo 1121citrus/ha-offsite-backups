@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CVE-2026-97048, CVE-2026-97049 and CVE-2026-97053 (HIGH), all fixed in
   1.27.5. Trivy reported them against `usr/local/bin/supercronic` in
   1.1.11.
+- Rebase on aws-backup-base 1.2.5 (supercronic built with Go 1.27.5). Docker
+  Scout reads the base layer's copy of supercronic even when this image
+  replaces it, so 1.2.4 still failed the Scout gate with the Go 1.27.4
+  stdlib findings.
 
 ## [1.1.11] - 2026-12-10
 

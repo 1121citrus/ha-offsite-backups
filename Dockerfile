@@ -16,10 +16,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-# aws-backup-base 1.2.4 (AL2023 2023.12.20261102, supercronic v0.2.49 built
-# with Go 1.27.4), pinned by multi-arch index digest so a new base image
+# aws-backup-base 1.2.5 (AL2023 2023.12.20261102, supercronic v0.2.49 built
+# with Go 1.27.5), pinned by multi-arch index digest so a new base image
 # cannot change what a given commit builds.
-ARG BASE_IMAGE=1121citrus/aws-backup-base@sha256:eb11148530e42f5e0506a1ea7a136dc1fc486f6774288bab37a341ddf1789620
+ARG BASE_IMAGE=1121citrus/aws-backup-base@sha256:0f51d6804ea9338b1f5ebcef8d2cd9ccc9c225fc5059cb2bd5079d9eaeedac92
 ARG PYTHON_VERSION=3.12
 ARG VERSION=dev
 
