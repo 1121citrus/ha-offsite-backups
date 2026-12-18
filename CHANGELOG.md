@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.13] - 2026-12-18
+
+### Security
+
+- Refresh the AL2023 package layer with a new `DNF_UPGRADE_DATE` build
+  argument that keys the `dnf upgrade` layer. 1.1.12 shipped
+  `python3-docutils` 0.16-4.amzn2023.0.2, which carries CVE-2026-144965
+  (HIGH, fixed in 0.16-4.amzn2023.0.3).
+
 ## [1.1.12] - 2026-12-16
 
 ### Security

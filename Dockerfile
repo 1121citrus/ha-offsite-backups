@@ -85,8 +85,14 @@ ARG AWSCLI_URLLIB3_VERSION_OLD=1.25.10
 # builds on, so a plain `dnf upgrade` cannot reach security fixes published
 # after aws-backup-base was last pushed. This keeps the image patched
 # without waiting for (or pushing) a new base image.
+# DNF_UPGRADE_DATE keys the layer: Docker reuses it from cache while the base
+# digest and this instruction are unchanged, which would keep shipping the
+# packages from the first build. Bump it when a scan reports an AL2023 fix
+# that the previous build did not have (1.1.12 shipped python3-docutils
+# 0.16-4.amzn2023.0.2; CVE-2026-144965 is fixed in 0.16-4.amzn2023.0.3).
+ARG DNF_UPGRADE_DATE=2026-12-18
 # hadolint ignore=DL3041
-RUN echo "[INFO] start installing ha-offsite-backups" \
+RUN echo "[INFO] start installing ha-offsite-backups (dnf upgrade ${DNF_UPGRADE_DATE})" \
     && dnf upgrade -y --quiet --releasever=latest \
     && dnf install -y --quiet --releasever=latest \
             findutils \
