@@ -3,6 +3,6 @@
 # Dependabot tracks this file and opens version-bump PRs automatically.
 cryptography >= 51.0.1
 jaraco-context >= 6.1.2
-urllib3 >= 2.8.0
+urllib3 >= 2.8.1
 wheel >= 0.48.0
 zipp >= 4.1.2
