@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.14] - 2026-12-21
+
+### Security
+
+- Raised the `urllib3` floor in `requirements.txt` to 2.8.1
+  (Dependabot #21). This applies to the Python 3.12 environment;
+  awscli-2's Python 3.9 keeps urllib3 2.6.3.
+- Added `CVE-2026-144963` (`docutils` 0.16, TeX injection in the LaTeX
+  writer) to `.scoutignore`. The fix needs docutils 0.23.1, awscli-2
+  requires `docutils < 0.20`, and the CLI never uses the LaTeX writer.
+  Recorded in `SECURITY.md`.
+
 ## [1.1.13] - 2026-12-18
 
 ### Security
@@ -352,7 +364,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial release
 
-[Unreleased]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.11...HEAD
+[Unreleased]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.14...HEAD
+[1.1.14]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.13...v1.1.14
+[1.1.13]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.12...v1.1.13
+[1.1.12]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.11...v1.1.12
 [1.1.11]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.10...v1.1.11
 [1.1.10]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.9...v1.1.10
 [1.1.9]: https://github.com/1121citrus/ha-offsite-backups/compare/v1.1.8...v1.1.9
