@@ -20,3 +20,14 @@ CVE-2026-44431
 CVE-2026-44432
 CVE-2026-97687
 CVE-2026-97689
+
+# docutils 0.16 (python3-docutils, the newest AL2023 build,
+# 0.16-4.amzn2023.0.3, whose changelog fixes only CVE-2026-144965):
+# awscli-2 requires docutils < 0.20 and the fix is only in 0.23.1.
+# Added 2026-12-22. The flaw is TeX injection in docutils' LaTeX
+# writer through percent-encoded image URIs. awscli-2 imports only
+# docutils.core, nodes and writers for its own help renderers, never
+# the LaTeX writer, and the image has no TeX installation. The CLI
+# renders only its own bundled help text. Re-review when awscli-2
+# raises its docutils cap or AL2023 ships a fix (GHSA-c3cf-rq9c-2hg9).
+CVE-2026-144963
